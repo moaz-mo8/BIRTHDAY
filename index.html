@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>عيد ميلاد سعيد يا معاذ</title>
+    
+    <!-- استدعاء خط Cairo الاحترافي من جوجل -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;900&display=swap" rel="stylesheet">
+    
+    <!-- مكتبة الألعاب النارية -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Cairo', sans-serif;
+            overflow: hidden;
+            background: linear-gradient(-45deg, #1e3c72, #2a5298, #ff007f, #7928ca);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: white;
+            text-align: center;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            width: 100%;
+            padding: 20px;
+        }
+
+        .instruction {
+            font-size: 2rem;
+            margin-bottom: 30px;
+            font-weight: 900;
+            text-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            letter-spacing: 1px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .gift-box {
+            font-size: 140px;
+            cursor: pointer;
+            animation: pulse-glow 2s infinite;
+            transition: all 0.3s ease;
+            user-select: none;
+            filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.4));
+        }
+
+        .gift-box:hover {
+            transform: scale(1.1) rotate(5deg);
+            filter: drop-shadow(0 0 40px rgba(255, 255, 255, 0.8));
+        }
+
+        .gift-box:active {
+            transform: scale(0.9);
+        }
+
+        @keyframes pulse-glow {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .message-box {
+            display: none;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 30px;
+            padding: 50px 40px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+            transform: scale(0);
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            width: 90%;
+            max-width: 600px;
+        }
+
+        .message-box.show {
+            display: block;
+            transform: scale(1);
+        }
+
+        .message-box h1 {
+            font-size: 4rem;
+            font-weight: 900;
+            margin: 0;
+            background: linear-gradient(to right, #ffd700, #ffaa00, #ff5e62);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0px 10px 20px rgba(0,0,0,0.2);
+            line-height: 1.2;
+        }
+
+        .message-box p {
+            font-size: 1.8rem;
+            margin-top: 20px;
+            color: #f1f2f6;
+            font-weight: 700;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+
+        /* 📱 تظبيط مقاسات الموبايل (شاشات أصغر من 768 بكسل) */
+        @media (max-width: 768px) {
+            .instruction {
+                font-size: 1.5rem;
+                margin-bottom: 20px;
+            }
+            .gift-box {
+                font-size: 100px; /* تصغير الهدية شوية */
+            }
+            .message-box {
+                padding: 30px 20px; /* تقليل المسافات عشان تناسب الشاشة */
+            }
+            .message-box h1 {
+                font-size: 2.5rem; /* تصغير الخط عشان ميكسرش الكلمة نصين */
+            }
+            .message-box p {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="instruction" id="instruction">إلمس الهدية يا بطل! ✨</div>
+        <div class="gift-box" id="gift" onclick="openGift()">🎁</div>
+
+        <div class="message-box" id="message">
+            <h1>كل سنة وأنت طيب<br>يا معاذ! 🎉</h1>
+            <p>سنة جديدة كلها تألق ونجاح وعظمة 🎂✨</p>
+        </div>
+    </div>
+
+    <script>
+        function openGift() {
+            document.getElementById('gift').style.display = 'none';
+            document.getElementById('instruction').style.display = 'none';
+            
+            const messageBox = document.getElementById('message');
+            messageBox.classList.add('show');
+
+            var duration = 5 * 1000;
+            var animationEnd = Date.now() + duration;
+            var defaults = { startVelocity: 35, spread: 360, ticks: 100, zIndex: 0 };
+
+            function randomInRange(min, max) {
+                return Math.random() * (max - min) + min;
+            }
+
+            var interval = setInterval(function() {
+                var timeLeft = animationEnd - Date.now();
+
+                if (timeLeft <= 0) {
+                    return clearInterval(interval);
+                }
+
+                var particleCount = 70 * (timeLeft / duration);
+                
+                confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 }, colors: ['#ff0000', '#ffd700', '#ff007f'] }));
+                confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 }, colors: ['#00ff00', '#0000ff', '#ffffff'] }));
+            }, 250);
+        }
+    </script>
+</body>
+</html>
